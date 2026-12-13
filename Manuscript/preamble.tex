@@ -1,0 +1,57 @@
+% Shared visual conventions. Each manuscript includes a standalone copy.
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathpazo,microtype,booktabs,array}
+\usepackage[margin=25mm,top=24mm,bottom=24mm,headheight=15pt,headsep=9mm]{geometry}
+\usepackage{xcolor,fancyhdr,enumitem}
+\definecolor{ink}{HTML}{132E45}
+\definecolor{teal}{HTML}{006B66}
+\usepackage[colorlinks,urlcolor=teal,citecolor=teal,linkcolor=teal]{hyperref}
+\usepackage{bookmark}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}\scshape\fieldname}
+\fancyhead[R]{\small\color{ink}\shorttitle}
+\fancyfoot[L]{\small\color{ink}Preprint\quad\textperiodcentered\quad 13 December 2026}
+\fancyfoot[R]{\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\footrulewidth}{0.2pt}
+\newcommand{\heading}[2]{\begin{center}
+  {\color{ink}\LARGE\bfseries #1\par}\vskip8pt
+  {\color{teal}\large #2\par}
+  \end{center}\vspace{3pt}}
+\newcommand{\Arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ol}[1]{\overline{#1}}
+\newcommand{\1}{\mathbf{1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\setlength{\parindent}{1.12em}
+\setlength{\parskip}{2.3pt}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 3pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\setlength{\emergencystretch}{1em}
+\setlist{itemsep=1pt,topsep=3pt,parsep=2pt}
+\setcounter{tocdepth}{1}
+\allowdisplaybreaks[1]
+\raggedbottom
+\widowpenalty=6000
+\clubpenalty=6000
+\newcommand{\provenance}{\par\medskip\noindent\textbf{Provenance.}
+This is an AI-assisted preprint, released for independent review. OpenAI Codex assisted with the literature search, proofs, exposition, formalization and verification programs. The paper has not been peer reviewed. The formal statements and code fix the scope of the machine checks. No claim of priority is made.\par}

@@ -1,0 +1,464 @@
+\documentclass[11pt,a4paper]{article}
+\def\fieldname{Linear algebra\quad/\quad Information theory}
+\def\shorttitle{Rank under two errors}
+\input{Manuscript/preamble}
+\hypersetup{pdftitle={Rank bounds with a norm error and a divisible error}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert_{\!F}}
+\newcommand{\loss}{\mathcal L}
+\newcommand{\AP}{\mathcal A}
+\newcommand{\EX}{\mathbb E}
+\newcommand{\ind}[1]{\mathbf 1_{\{#1\}}}
+\newcommand{\fl}{\mathcal F}
+\newcommand{\Sh}{\mathsf H}
+\newcommand{\Ve}{\mathsf V}
+\newcommand{\op}{\mathsf R}
+\newcommand{\Pp}{\mathsf P}
+\newcommand{\cl}[1]{\left\lceil#1\right\rceil}
+\begin{document}
+\heading{Rank bounds with a norm error\\[2pt] and a divisible error}{Shared indices, unequal fibres and the Shannon rate}
+
+\noindent\textbf{Abstract.}
+We approximate a matrix by the sum of a dyadic matrix of low rank and
+an integer matrix divisible by $2^q$, subject to a Frobenius error.
+For an identity block the loss of rank already consumes part of the
+error budget. Accounting for this gives the term $\log_2(1+\eps)$ in
+place of $\log_2(1+\eps/\sqrt{1-\eps^2})$ in a finite bound for shared
+indices. A second estimate is uniform in the error and extends to the
+incidence matrix of any finite map. Its optimal rank is controlled by
+the least number of outputs covering a prescribed mass. Under independent
+repetition at fixed positive error the logarithmic rank per copy
+converges to the Shannon entropy of the output, even with a subexponentially
+growing ratio of denominator bits to divisibility bits. We illustrate
+this formula on a product map from finite-field Pauli measurements.
+Lean~4 verifies the matrix inequalities, the asymptotic limit and the
+finite-field count.
+
+\section{Problem and comparison}
+Let $b\ge0$ and $q\ge1$ be integers. All matrices have finite
+dimensions and ranks are over $\R$. For a target $Y$ consider
+\begin{equation}\label{eq:model}
+  Y=B+E,\qquad B=2^{-b}Z+2^q G,\qquad
+  Z,G\ \text{integral},\qquad \norm E\le\eps\norm Y .
+\end{equation}
+Here $0\le\eps<1$ and $\norm M^2=\sum_{i,j}M_{ij}^2$. Our cost is
+$R=\rk Z$. It is also the rank of $2^{-b}Z$. Neither the size nor
+the rank of $G$ is bounded. Let $\op(Y;b,q,\eps)$ be the smallest
+feasible cost whenever feasible. The targets below are integral, so
+taking $Z=2^bY$ and $G=0$ always works.
+
+A finite shared index contributes one common label to several tensor
+factors. Its entries are one when the labels agree and zero otherwise.
+For a product of such indices, divide the factors into two groups and
+flatten the tensor into a matrix. If $r$ is the product of the alphabet
+sizes of the indices meeting both groups, its nonzero part is, up to
+permutations, an all-ones matrix tensored with $I_r$. Indeed a row or
+column that already violates a required agreement is zero. In the
+remaining rows and columns, fixing labels internal to either side
+leaves exactly the test for agreement of the crossing labels.
+In particular the flattening has rank $r$.
+
+Theorem~2.1 of \emph{Arithmetic tensor geometry} \cite{ATG} gives
+\begin{equation}\label{eq:old}
+ R\ \ge\ (1-\eps^2)\,r\,
+ \frac{q-\log_2(1+\eps/\sqrt{1-\eps^2})}{q+b}.
+\end{equation}
+We use the December 2026 version specified in the references. Our
+notation clears the denominator from its dyadic term and the factor
+$2^q$ from its divisible term. The principal results of that work concern
+spatial tensor costs and arithmetic approximation. We address the
+individual flattening estimate.
+
+\begin{theorem}[Shared indices]\label{thm:identity}
+Suppose deleting zero rows and columns from $Y$ and permuting the
+rest gives $J_{a,d}\otimes I_r$, where $J_{a,d}$ is the all-ones
+matrix with $a,d\ge1$. For every decomposition \eqref{eq:model},
+\begin{equation}\label{eq:new}
+ \boxed{\quad R\ \ge\
+ \frac{(1-\eps^2)r}{q+b}\,
+ \max\left\{q-\log_2(1+\eps),\,q-1+\frac{1}{4\ln 2}\right\} .\quad}
+\end{equation}
+\end{theorem}
+For $r>0$ and $0<\eps<1$ the first entry in the maximum already
+improves the real-valued right side of \eqref{eq:old}. The bound is
+positive even for $q=1$. Rounding can erase some or all of a strict
+improvement. For two examples the real bounds are as follows, rounded
+to three decimals.
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$r$&$b$&$q$&$\eps$&\eqref{eq:old}&First term of \eqref{eq:new}&Second term\\
+\midrule
+100&1&2&$1/2$&33.562&35.376&34.017\\
+100&1&1&$4/5$&$-4.003$&2.736&6.492\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the first example the integer lower bound increases from 34 to
+36. In the second example \eqref{eq:new} gives at least seven.
+These are lower bounds, with no claim of equality.
+
+Pullagurla \cite{P} studies the same minimum for $I_r$, including
+a window of exact values and a limiting law when $r$ and $q$ grow.
+The difference of logarithms in \eqref{eq:old} and \eqref{eq:new} is
+bounded at fixed $\eps$, so the improvement need not affect that
+limiting law. We also consider nonuniform outputs, in which the
+asymptotic parameter is the number of independent copies of a single
+finite map.
+
+\section{Keeping track of the lost dimensions}
+
+First take $Y=I_r$. Define
+\[
+ s=\rk B,\qquad F=\norm B^2,\qquad
+ S=r-\norm{I_r-B}^2=2\Tr B-F .
+\]
+Here $S$ is the reduction in squared error relative to the zero
+matrix. We use natural logarithms in the proof.
+
+\begin{lemma}[Projection]\label{lem:proj}
+For every real square matrix $B$, one has
+\[
+ S\le s,\qquad F+2S\le4s.
+\]
+If $S\ge(1-\eps^2)s$ and $\eps\ge0$, then $F\le(1+\eps)^2s$.
+\end{lemma}
+\begin{proof}
+Let $P$ be the orthogonal projector onto the column space of $B$.
+Then $PB=B$, $\Tr P=s$ and for every real $t$,
+\[
+ 0\le\norm{B-tP}^2
+      =F-2t\Tr B+t^2s=(1-t)F-tS+t^2s .
+\]
+The first two assertions use $t=1$ and $t=2$. For $\eps>0$ take
+$t=1+\eps$. Then
+\[
+ \eps F\le (1+\eps)^2s-(1+\eps)S
+             \le \eps(1+\eps)^2s .
+\]
+For $\eps=0$ we have $S=s$ and $B=P$ by the first equality at $t=1$.
+\end{proof}
+Equivalently,
+$\norm{I_r-B}^2=(r-s)+\norm{P-B}^2$. Subtracting $r-s$ from
+the squared budget leaves at most $\eps^2s$ for the error inside the
+column space. This is the source of the change in the logarithm.
+
+\begin{lemma}[A minor and its two bounds]\label{lem:minor}
+For a rectangular $B=2^{-b}Z+2^qG$ as in \eqref{eq:model},
+$s=\rk B$, $F=\norm B^2$, $R=\rk Z$ and any $c>0$,
+\begin{equation}\label{eq:compare}
+  qs\ln 2 \ \le\ (q+b)R\ln2+s(\ln c-1/2)+F/(2c^2).
+\end{equation}
+\end{lemma}
+\begin{proof}
+If $s=0$ the claim is immediate. Otherwise choose a nonsingular
+$s\times s$ submatrix $U$ of $B$ and let $D=\det U$. In
+$2^{bs}D$ expand the rows of the corresponding minor of
+$Z+2^{b+q}G$ by multilinearity. Every term with more than $R$
+rows from $Z$ vanishes. Consequently
+$2^{(b+q)R}2^{bs}D$ is a nonzero integer divisible by $2^{(b+q)s}$.
+This also holds if $R>s$. Thus
+\[
+ \ln |D|\ge(qs-(q+b)R)\ln2 .
+\]
+For the positive eigenvalues $\lambda_j$ of $U^\top U$ use
+$\ln\lambda_j\le 2\ln c-1+\lambda_j/c^2$, the tangent bound at
+$c^2$. Their product is $D^2$ and their sum is $\norm U^2\le F$.
+The two estimates give \eqref{eq:compare}.
+\end{proof}
+
+\begin{proposition}\label{prop:uniform}
+Every square $B=2^{-b}Z+2^qG$, without a constraint on its error,
+satisfies
+\begin{equation}\label{eq:uniform}
+ (q+b)R\ln2\ \ge\ ((q-1)\ln2+1/4)\,S .
+\end{equation}
+\end{proposition}
+\begin{proof}
+Take $c=2$ in \eqref{eq:compare}. The lower bound for $(q+b)R\ln2$
+is $(q-1)s\ln2+s/2-F/8$. Apply $F+2S\le4s$ and $s\ge S$.
+The multiplier $q-1$ is nonnegative.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:identity}]
+For a single identity the constraint gives
+$S\ge(1-\eps^2)r\ge(1-\eps^2)s$.
+Lemma~\ref{lem:proj} bounds $F$ by $(1+\eps)^2s$. Setting
+$c=1+\eps$ in Lemma~\ref{lem:minor} gives
+\[
+ (q+b)R\ln2\ge s\big(q\ln2-\ln(1+\eps)\big).
+\]
+The factor is nonnegative. Use $s\ge S\ge(1-\eps^2)r$ for
+the first term in the maximum and \eqref{eq:uniform} for the second.
+In the general case $\norm Y^2=adr$. The $ad$ copies of $I_r$ have
+disjoint entries, so one copy has squared error at most $\eps^2 r$.
+Restrict both integer matrices to that submatrix. The rank of the
+restriction of $Z$ cannot exceed $R$, which proves the result.
+\end{proof}
+
+\section{Maps with unequal fibre sizes}
+
+Let $f:J\to I$ be a map of finite sets with $J$ nonempty. Its
+incidence matrix has columns $e_{f(j)}$,
+\[
+ Y_{ij}=\ind{i=f(j)},\qquad
+ p_i=\frac{|f^{-1}(i)|}{|J|},\qquad \norm Y^2=|J|.
+\]
+Define
+\begin{equation}\label{eq:K}
+ K_p(\eta)=\min\left\{\sum_i t_i:\ 0\le t_i\le1,\quad
+            \sum_i p_i t_i\ge1-\eta\right\},
+ \qquad 0\le\eta<1 .
+\end{equation}
+Order the outputs so that $p_1\ge p_2\ge\cdots$.
+Let $m$ be the first index with $\sum_{i\le m}p_i\ge1-\eta$.
+Then $p_m>0$ and
+\begin{equation}\label{eq:greedy}
+ K_p(\eta)=m-1+\frac{1-\eta-\sum_{i<m}p_i}{p_m}.
+\end{equation}
+Indeed $\sum_i p_i t_i\le\sum_{i<m}(p_i-p_m)+p_m\sum_i t_i$.
+Equality at the claimed value follows by filling the first $m-1$
+positions, then using the required fraction at $m$.
+
+\begin{theorem}[Fractional coverage]\label{thm:unequal}
+Put
+\[
+ \gamma_{b,q}=\frac{q-1+1/(4\ln2)}{q+b}.
+\]
+For the incidence matrix of $f$ one has
+\begin{equation}\label{eq:cover}
+ \gamma_{b,q} K_p(\eps^2)\ \le\
+ \op(Y;b,q,\eps)\ \le\ \cl{K_p(\eps^2)} .
+\end{equation}
+The upper bound is exact for $b=0$ and also for $\eps=0$.
+\end{theorem}
+\begin{proof}
+Given \eqref{eq:model}, let $d_j=\sum_i(Y_{ij}-B_{ij})^2$ and, on
+each nonempty fibre, put
+$t_i=\max(0,1-\min_{f(j)=i}d_j)$. Use $t_i=0$ on empty fibres. Then
+$0\le t_i\le1$ and
+\[
+ \sum_i p_i t_i=\frac1{|J|}\sum_j t_{f(j)}
+       \ge 1-\frac1{|J|}\sum_j d_j\ge1-\eps^2 .
+\]
+On each fibre with $t_i>0$, choose a minimizing column. The matrix
+on these columns and the corresponding output rows is an identity
+in $Y$. Its squared error is at most $\sum_{t_i>0}(1-t_i)$, since
+deleting other rows can only remove error. Thus the saving $S$ of
+the restricted matrix is at least $\sum_i t_i$. Applying
+\eqref{eq:uniform} proves the lower bound.
+
+Retain the $m$ most likely outputs of $Y$ and set all other rows to
+zero. This has rank $m=\cl{K_p(\eps^2)}$ since the retained rows have
+disjoint nonempty supports. Its squared error is at most
+$\eps^2|J|$. It can be written as $2^{-b}Z$ with $G=0$.
+
+If $b=0$ then $B$ is integral and every column with $d_j<1$ has
+$d_j=0$. The selected square submatrix of $Z$ is $I-2^q G'$,
+which is nonsingular modulo two. Its size is the number of fibres
+having an exact column, at least $m$ by the mass constraint. If
+$\eps=0$ all columns are exact. Selecting one per nonempty fibre
+gives $2^b(I-2^qG')$ in $Z$. Removing the scalar and reducing modulo
+two proves the result for all $b$.
+\end{proof}
+
+\begin{example}
+Suppose the seven nonzero fibre sizes are $(3,3,3,2,2,2,1)$.
+A relative error of $1/2$ permits squared error four. We need to
+cover mass $12/16$, so \eqref{eq:greedy} gives $K_p(1/4)=9/2$.
+With $b=0$ the optimum rank is five. These fibre
+sizes occur for the finite-field map in Section~\ref{sec:fold}.
+\end{example}
+
+\section{Independent repetitions}
+
+Take the coordinatewise map $f^N:J^N\to I^N$ and write $Y_N$
+for its incidence matrix. Equivalently $Y_N=Y^{\otimes N}$ after
+indexing the rows and columns by words. Define in natural units
+\[
+ \Sh=\sum_{p_i>0}p_i\ln(1/p_i),\qquad
+ \Ve=\sum_{p_i>0}p_i\big(\ln(1/p_i)-\Sh\big)^2 .
+\]
+In particular $\Ve$ is finite, even with unused output symbols.
+
+\begin{proposition}\label{prop:finite}
+For $N\ge1$, $\delta>0$ and $\tau=\Ve/(N\delta^2)$, put
+$R_N=\op(Y_N;b,q,\eps)$. Then
+\begin{align}
+ R_N&\ge\gamma_{b,q}\exp(N(\Sh-\delta))(1-\eps^2-\tau),\label{eq:lower}\\
+ R_N&\le\exp(N(\Sh+\delta))\qquad\text{if }\tau\le\eps^2.\label{eq:upper}
+\end{align}
+\end{proposition}
+\begin{proof}
+For uniform independent inputs the output word $y$ has probability
+$p(y)=\prod_{k=1}^N p_{y_k}$. On its support the random variable
+$-\ln p(y)$ is a sum with mean $N\Sh$ and variance $N\Ve$.
+Chebyshev's inequality bounds the probability of
+$|-\ln p(y)-N\Sh|\ge N\delta$ by $\tau$.
+
+For any cover in \eqref{eq:K} the portion of mass from
+$p(y)>\exp(-N(\Sh-\delta))$ is at most $\tau$. On the remaining
+outputs, $\sum p(y)t_y\le\exp(-N(\Sh-\delta))\sum t_y$. Thus
+$\sum_y t_y\ge\exp(N(\Sh-\delta))(1-\eps^2-\tau)$. Apply
+\eqref{eq:cover}. In the other direction retain all outputs with
+$p(y)\ge\exp(-N(\Sh+\delta))$. There are at most
+$\exp(N(\Sh+\delta))$ of them and the missing mass is at most
+$\tau$. This proves \eqref{eq:upper}.
+\end{proof}
+
+\begin{theorem}[Output entropy rate]\label{thm:rate}
+Fix $0<\eps<1$. Let $q_N\ge1$ and $b_N\ge0$ be integers such that
+$\ln(1+b_N/q_N)=o(N)$. Then
+\[
+ \boxed{\quad
+ \lim_{N\to\infty}\frac{\log_2\op(Y_N;b_N,q_N,\eps)}{N}
+   =-\sum_{p_i>0}p_i\log_2 p_i .\quad}
+\]
+\end{theorem}
+\begin{proof}
+We have $\gamma_{b,q}\ge1/(4(1+b/q))$ because $q\ge1$ and
+$\ln2\le1$. For any fixed $\delta>0$, eventually $\tau$ is
+smaller than both $\eps^2$ and $(1-\eps^2)/2$. The two finite
+bounds now enclose $N^{-1}\ln R_N$ between
+\[
+ \Sh-\delta-\frac{\ln4+\ln(1+b_N/q_N)-\ln((1-\eps^2)/2)}{N}
+ \quad\text{and}\quad \Sh+\delta .
+\]
+Let $N$ tend to infinity, then $\delta$ tend to zero, and divide by
+$\ln2$. By \eqref{eq:cover}, $R_N>0$.
+\end{proof}
+
+The information-theoretic step is the elementary typical-set
+argument for fixed-length source coding \cite{Shannon,CT}.
+The matrix lower bound is needed here because the allowed
+approximation need not consist of deleted rows. If $\eps=0$,
+Theorem~\ref{thm:unequal} instead gives
+$R_N=|\supp p|^N$, which can have a larger exponential rate.
+If $b_N/q_N$ is bounded, \eqref{eq:cover} also shows that
+$\log_2 R_N$ differs from
+$\log_2\cl{K_{p^{\otimes N}}(\eps^2)}$ by at most a constant
+depending on the ratio bound and $\eps$. Indeed
+$K_{p^{\otimes N}}(\eps^2)\ge1-\eps^2$.
+
+
+\section{A product map from Pauli measurements}\label{sec:fold}
+
+Here is a map with a nonuniform output distribution and an independent
+algebraic description of all its fibre sizes. In this section $d=2^m$
+is a field size. The letter $q$ continues to denote the number of
+divisibility bits. Let $K$ be a field of size $d$ and let $\chi$ be a
+nontrivial additive character with values in $\{\pm1\}$. Define
+\[
+ A=\{x:\chi(x)=-1\},\qquad f:A\times A\to K^\times,\quad (a,b)\mapsto ab.
+\]
+The pairs are ordered. For a real array $M$ supported on $A\times A$
+its sums along products are exactly the entries of $Y M$, where the
+array is regarded as a column vector and $Y$ is the incidence matrix
+above. Thus
+\begin{equation}\label{eq:fold}
+ \sum_{w\ne0}\left(\sum_{ab=w}M(a,b)\right)^2
+ =\|Y M\|_2^2.
+\end{equation}
+One source of such arrays is the Pauli correction identity
+of \cite{sign}. For $v\in\C^K$ and $k\ne0$ they are
+\[
+ M(a,b)=\frac d2\im\sum_{i\in K}\chi(ki)
+   v_i\overline{v_{i+a/k}}\,\overline{v_{i+b/k}}\,v_{i+(a+b)/k}.
+\]
+Indeed, translating $i$ by $a/k$ conjugates the product of amplitudes
+and multiplies its character weight by $\chi(a)$. The imaginary
+part vanishes when $\chi(a)=1$. Symmetry gives the same restriction
+on $b$. The rank problem here concerns the linear map $Y$ on
+\emph{all} arrays. It does not count the minimum number of squares
+on the restricted set of quantum states.
+
+\begin{proposition}\label{prop:count}
+For $w\ne0$ let $\mathcal K(w)=\sum_{x\ne0}\chi(x+w/x)$. The
+number $c_w$ of ordered pairs in the fibre at $w$ satisfies
+\[
+ 4c_w=d+1+\mathcal K(w).
+\]
+All fibres are nonempty. Consequently $\rk Y=d-1$ and
+$p_w=4c_w/d^2$ for a uniform input pair.
+\end{proposition}
+\begin{proof}
+Expand $\sum_{x\ne0}(1-\chi(x))(1-\chi(w/x))$. The two single
+character sums are $-1$. Also $\mathcal K(w)\ge-(d-1)$,
+so $4c_w\ge2$ and the integer $c_w$ is positive. One column
+from each fibre gives the identity. Character orthogonality gives
+$|A|=d/2$.
+\end{proof}
+
+\begin{center}
+\small
+\begin{tabular}{@{}rllr@{}}
+\toprule
+$d$& Fibre sizes with multiplicity & Exact rank & Rate (bits)\\
+\midrule
+4  & $1$ twice, $2$ once & 3 & 1.500000\\
+8  & $1$ once, $2$ three times, $3$ three times & 7 & 2.733459\\
+16 & $3$ four times, $4$ five times, $5$ four times, $6$ twice & 15 & 3.867537\\
+\bottomrule
+\end{tabular}
+\end{center}
+These counts can be reproduced over the moduli $X^2+X+1$,
+$X^3+X+1$, $X^4+X+1$, respectively, with the low bit defining the
+character. For $d=8$ the entropy rate is
+$4-(9\log_2 3+6)/16$ bits. The exact rank rate is $\log_2 7$
+bits. The former holds at every fixed $0<\eps<1$ under the growth
+condition of Theorem~\ref{thm:rate}.
+
+\section{Reproducibility and scope}
+
+The Lean project uses natural logarithms. The key declarations are
+in namespace \lean{Spread.ATG}. Every Lean statement is for finite
+matrix indices, or for sequences of such problems in the rate theorem.
+\begin{center}\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.42\linewidth}>{\raggedright\arraybackslash}p{.53\linewidth}@{}}
+\toprule
+Step & Declarations\\
+\midrule
+Nonzero minor, divisibility and log tangent &
+ \lean{minor}, \lean{scaled}, \lean{log\_upper}, \lean{compare}\\
+Projection and the two rank inequalities &
+ \lean{line\_bound}, \lean{energy\_control}, \lean{uniform}, \lean{identity\_bound}\\
+Repeated identity blocks and fractional coverage &
+ \lean{blocks}, \lean{fractional}, \lean{keep\_rank}, \lean{keep\_loss}\\
+Optimal rank and independent copies &
+ \lean{attain}, \lean{optimal}, \lean{mass\_prod}, \lean{fluctuation}\\
+Bounds and exact asymptotic rate &
+ \lean{finite\_lower}, \lean{finite\_upper}, \lean{rank\_rate}\\
+Finite-field application &
+ \lean{count}, \lean{full}, \lean{folded\_eq}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The stronger logarithmic term for repeated identity blocks is
+formalized directly. The second term follows on the same selected
+block from \lean{uniform}. The description of a tensor flattening by
+these blocks, the greedy evaluation of \eqref{eq:K}, the exact
+integral endpoint arguments, and the comparison with previous work
+are given on paper. The checks in \lean{Verification/examples.py}
+are independent finite tests. No assertion is made about the simultaneous
+attainment of ranks on different cuts.
+\provenance
+
+\begin{thebibliography}{9}\small
+\bibitem{ATG} OpenAI, \emph{Arithmetic tensor geometry}. Preprint,
+PDF dated 9 December 2026, Theorem~2.1, p.~6.
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf}{Archived source version at commit \texttt{0a7d702}}.
+\bibitem{P} A. R. Pullagurla, \emph{The minimum flattening rank under a
+small error and a 2-adically divisible error: exact values in an error
+window, the limiting law, and simultaneous attainment across cuts}.
+Preprint (2026). \href{https://doi.org/10.5281/zenodo.25135691}{doi:10.5281/zenodo.25135691}.
+\bibitem{Shannon} C. E. Shannon, A mathematical theory of communication,
+\emph{Bell System Technical Journal} \textbf{27}, 379--423 and 623--656 (1948).
+\bibitem{CT} T. M. Cover and J. A. Thomas, \emph{Elements of Information
+Theory}, 2nd ed., Wiley (2006), Chapter~3.
+\bibitem{sign} \emph{The sign of the Pauli spread correction in binary
+dimension}, companion preprint (2026), project \lean{pauli-spread-sign},
+Section~2.
+\end{thebibliography}
+\end{document}
